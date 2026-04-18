@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Food Lovers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #22c55e; --green-dark: #16a34a;
+            --dark: #111827; --bg: #f0fdf4;
+            --card: #ffffff; --muted: #6b7280; --border: #e5e7eb;
+            --red: #ef4444; --red-light: #fee2e2;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--dark); }
+
+        /* HEADER */
+        .header { background: var(--dark); padding: 18px 48px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 16px rgba(0,0,0,0.3); }
+        .header h1 { font-family: 'Playfair Display', serif; color: var(--green); font-size: 1.5rem; }
+        .header p { color: #9ca3af; font-size: 0.82rem; margin-top: 2px; }
+        .header-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* BUTTONS */
+        .btn { padding: 8px 18px; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600; border: 2px solid transparent; transition: all 0.2s; }
+        .btn-green  { background: var(--green); color: white; }
+        .btn-green:hover { background: var(--green-dark); }
+        .btn-dark   { background: var(--dark); color: white; border-color: var(--dark); }
+        .btn-dark:hover { background: #1f2937; }
+        .btn-outline { background: none; border-color: #4b5563; color: #d1d5db; }
+        .btn-outline:hover { border-color: var(--red); color: var(--red); }
+        .btn-red    { background: var(--red); color: white; }
+        .btn-red:hover { background: #dc2626; }
+        .btn-sm     { padding: 6px 12px; font-size: 0.82rem; border-radius: 6px; }
+
+        /* TABS */
+        .tabs { display: flex; gap: 0; background: var(--dark); padding: 0 48px; }
+        .tab-btn { padding: 14px 28px; background: none; border: none; color: #9ca3af; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; border-bottom: 3px solid transparent; transition: all 0.2s; }
+        .tab-btn.active { color: var(--green); border-bottom-color: var(--green); }
+        .tab-btn:hover:not(.active) { color: #d1d5db; }
+
+        /* PANELS */
+        .panel { display: none; padding: 36px 48px 56px; }
+        .panel.active { display: block; }
+
+        /* STATS */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: var(--card); border-radius: 14px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 4px solid var(--green); }
+        .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; }
+        .stat-sub   { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+        /* SECTION HEADER */
+        .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .section-head h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+
+        /* ORDER CARDS */
+        .order-list { display: flex; flex-direction: column; gap: 14px; }
+        .order-card { background: var(--card); border-radius: 14px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid var(--border); animation: slideIn 0.3s ease both; }
+        @keyframes slideIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+        .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+        .order-id   { font-size: 0.78rem; color: var(--muted); }
+        .order-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-top: 2px; }
+        .badge { padding: 4px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; }
+        .badge-New       { background: #fef9c3; color: #854d0e; }
+        .badge-Preparing { background: #dbeafe; color: #1e40af; }
+        .badge-Ready     { background: #dcfce7; color: #166534; }
+        .badge-Delivered { background: #f3f4f6; color: #374151; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .chip { background: #f3f4f6; border-radius: 50px; padding: 4px 12px; font-size: 0.83rem; }
+        .order-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .order-total { font-weight: 700; font-size: 1.05rem; color: var(--green-dark); }
+        .order-controls { display: flex; gap: 8px; align-items: center; }
+        select { padding: 7px 12px; border: 2px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; cursor: pointer; background: white; transition: border-color 0.2s; }
+        select:focus { border-color: var(--green); }
+
+        /* FILTER TABS */
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .ftab { padding: 7px 16px; border-radius: 50px; border: 2px solid var(--border); background: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--muted); transition: all 0.2s; }
+        .ftab.active { background: var(--dark); color: white; border-color: var(--dark); }
+        .ftab:hover:not(.active) { border-color: var(--green); color: var(--green-dark); }
+
+        /* MENU MANAGEMENT */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .menu-item-card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .menu-item-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+        .menu-item-body { padding: 14px; }
+        .menu-item-body h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 10px; }
+
+        /* Inline edit inputs */
+        .edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .edit-row label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; width: 50px; flex-shrink: 0; }
+        .edit-input { flex: 1; padding: 7px 10px; border: 2px solid var(--border); border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+        .edit-input:focus { border-color: var(--green); }
+        .price-input { width: 80px; }
+        .menu-item-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+        /* ADD FOOD FORM */
+        .add-form { background: var(--card); border-radius: 14px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 2px dashed var(--green); margin-bottom: 28px; }
+        .add-form h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 20px; color: var(--green-dark); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input { padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .form-group input:focus { border-color: var(--green); }
+
+        /* Image preview */
+        .img-preview-wrap { position: relative; }
+        .img-preview { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; display: none; margin-top: 8px; border: 2px solid var(--border); }
+        .img-preview.show { display: block; }
+        .img-placeholder { width: 100%; height: 140px; border-radius: 8px; border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.88rem; margin-top: 8px; cursor: pointer; transition: border-color 0.2s; }
+        .img-placeholder:hover { border-color: var(--green); color: var(--green-dark); }
+        .file-input { display: none; }
+
+        /* SOURCE TOGGLE */
+        .source-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+        .src-btn { padding: 5px 14px; border-radius: 50px; border: 2px solid var(--border); background: white; cursor: pointer; font-size: 0.82rem; font-weight: 500; color: var(--muted); transition: all 0.2s; }
+        .src-btn.active { background: var(--dark); color: white; border-color: var(--dark); }
+
+        /* CONTACT SETTINGS */
+        .settings-card { background: var(--card); border-radius: 14px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 600px; }
+        .settings-card h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 6px; }
+        .settings-card p.sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+        .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .field-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .field-group input { padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .field-group input:focus { border-color: var(--green); }
+        .contact-preview { background: var(--dark); border-radius: 12px; padding: 20px 24px; margin-top: 24px; }
+        .contact-preview h4 { color: #9ca3af; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .preview-row { display: flex; align-items: center; gap: 10px; color: #d1d5db; font-size: 0.9rem; margin-bottom: 8px; }
+        .preview-row span { color: var(--green); font-size: 1.1rem; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+        .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--dark); margin-bottom: 6px; }
+
+        /* TOAST */
+        .toast { position: fixed; bottom: 32px; right: 32px; background: var(--dark); color: white; padding: 14px 22px; border-radius: 12px; font-size: 0.95rem; font-weight: 500; border-left: 4px solid var(--green); opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; z-index: 999; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 600px) {
+            .header { padding: 14px 20px; }
+            .tabs { padding: 0 20px; }
+            .panel { padding: 24px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <!-- Firebase Auth Check -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        const ADMIN_EMAIL = "buhlemehlomakulu3@gmail.com";
+        const app = initializeApp({
+            apiKey: "AIzaSyBkq5s7EDrPktdKi73arE0K4dKXltoRnzw",
+            authDomain: "foodlovers-bdb19.firebaseapp.com",
+            projectId: "foodlovers-bdb19",
+            storageBucket: "foodlovers-bdb19.firebasestorage.app",
+            messagingSenderId: "243804866098",
+            appId: "1:243804866098:web:4cb6859946ec3502839e2b"
+        });
+        const auth = getAuth(app);
+        onAuthStateChanged(auth, user => {
+            if (!user) { window.location.href = 'login.html'; return; }
+            if (user.email !== ADMIN_EMAIL) { window.location.href = 'index.html'; return; }
+        });
+        window.doLogout = async function() {
+            await signOut(auth);
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h1>🍔 Food Lovers — Admin</h1>
+            <p>Owner Dashboard · Full Control Panel</p>
+        </div>
+        <div class="header-btns">
+            <button class="btn btn-outline" onclick="clearAllOrders()">Clear Orders</button>
+            <button class="btn btn-green" onclick="refreshOrders()">↻ Refresh</button>
+            <a href="index.html" style="text-decoration:none"><button class="btn btn-dark">← Back to Site</button></a>
+            <button class="btn btn-red" onclick="doLogout()">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- MAIN TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('orders', this)">📋 Orders</button>
+        <button class="tab-btn" onclick="showTab('menu', this)">🍽️ Menu Manager</button>
+        <button class="tab-btn" onclick="showTab('contact', this)">📞 Contact Info</button>
+    </div>
+
+    <!-- ════════════ ORDERS PANEL ════════════ -->
+    <div class="panel active" id="panel-orders">
+
+        <div class="stats">
+            <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statTotal">0</div><div class="stat-sub">all time</div></div>
+            <div class="stat-card"><div class="stat-label">New Orders</div><div class="stat-value" id="statNew">0</div><div class="stat-sub">awaiting action</div></div>
+            <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="statRevenue">R0</div><div class="stat-sub">total earned</div></div>
+            <div class="stat-card"><div class="stat-label">Avg Order</div><div class="stat-value" id="statAvg">R0</div><div class="stat-sub">per customer</div></div>
+        </div>
+
+        <div class="section-head">
+            <h2>Incoming Orders <span style="background:var(--green);color:white;border-radius:50px;padding:2px 12px;font-size:0.82rem;font-family:'DM Sans',sans-serif;margin-left:8px;" id="orderBadge">0</span></h2>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="ftab active" onclick="filterOrders('All',this)">All</button>
+            <button class="ftab" onclick="filterOrders('New',this)">🟡 New</button>
+            <button class="ftab" onclick="filterOrders('Preparing',this)">🔵 Preparing</button>
+            <button class="ftab" onclick="filterOrders('Ready',this)">🟢 Ready</button>
+            <button class="ftab" onclick="filterOrders('Delivered',this)">⚪ Delivered</button>
+        </div>
+
+        <div class="order-list" id="orderList"></div>
+    </div>
+
+    <!-- ════════════ MENU MANAGER PANEL ════════════ -->
+    <div class="panel" id="panel-menu">
+
+        <!-- ADD FOOD FORM -->
+        <div class="add-form">
+            <h3>➕ Add New Food Item</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Food Name</label>
+                    <input type="text" id="newName" placeholder="e.g. Bunny Chow">
+                </div>
+                <div class="form-group">
+                    <label>Price (R)</label>
+                    <input type="number" id="newPrice" placeholder="e.g. 60" min="1">
+                </div>
+                <div class="form-group full">
+                    <label>Food Photo</label>
+                    <div class="source-toggle">
+                        <button class="src-btn active" onclick="setSource('url', this)">🔗 Image URL</button>
+                        <button class="src-btn" onclick="setSource('upload', this)">📁 Upload from Device</button>
+                    </div>
+                    <div id="urlSection">
+                        <input type="text" class="form-group input" id="newImgUrl" placeholder="https://images.unsplash.com/..." style="padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;width:100%;" oninput="previewUrl(this.value)">
+                    </div>
+                    <div id="uploadSection" style="display:none;">
+                        <input type="file" id="newImgFile" class="file-input" accept="image/*" onchange="previewFile(this)">
+                        <div class="img-placeholder" onclick="document.getElementById('newImgFile').click()">
+                            📷 Click to choose a photo from your device
+                        </div>
+                    </div>
+                    <img id="imgPreview" class="img-preview" alt="Preview">
+                </div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:10px;">
+                <button class="btn btn-green" onclick="addMenuItem()">Add to Menu</button>
+                <button class="btn btn-outline" onclick="clearAddForm()" style="border-color:var(--border);color:var(--muted);">Clear</button>
+            </div>
+        </div>
+
+        <!-- EXISTING MENU ITEMS -->
+        <div class="section-head">
+            <h2>Current Menu <span style="background:#f3f4f6;color:var(--dark);border-radius:50px;padding:2px 12px;font-size:0.82rem;font-family:'DM Sans',sans-serif;margin-left:6px;" id="menuCount">0</span></h2>
+            <button class="btn btn-outline btn-sm" onclick="resetMenu()" style="border-color:#fca5a5;color:var(--red);">Reset to Defaults</button>
+        </div>
+
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- ════════════ CONTACT INFO PANEL ════════════ -->
+    <div class="panel" id="panel-contact">
+
+        <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start;">
+
+            <div class="settings-card" style="flex:1;min-width:280px;">
+                <h3>📞 Contact Details</h3>
+                <p class="sub">Changes here appear live on the customer site.</p>
+
+                <div class="field-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="cEmail" placeholder="foodlovers@email.com">
+                </div>
+                <div class="field-group">
+                    <label>📞 Phone Number</label>
+                    <input type="tel" id="cPhone" placeholder="012 345 6789">
+                </div>
+                <div class="field-group">
+                    <label>🕐 Business Hours</label>
+                    <input type="text" id="cHours" placeholder="Mon–Sun, 8am – 10pm">
+                </div>
+                <div class="field-group">
+                    <label>📍 Address (optional)</label>
+                    <input type="text" id="cAddress" placeholder="e.g. 12 Main Rd, Belhar, Cape Town">
+                </div>
+
+                <div style="margin-top:20px;display:flex;gap:10px;">
+                    <button class="btn btn-green" onclick="saveContact()">💾 Save & Publish</button>
+                    <button class="btn btn-outline btn-sm" onclick="resetContact()" style="border-color:#fca5a5;color:var(--red);">Reset</button>
+                </div>
+
+                <!-- LIVE PREVIEW -->
+                <div class="contact-preview">
+                    <h4>Live Preview — how it looks on the site</h4>
+                    <div class="preview-row"><span>📧</span> <span id="prev-email">foodlovers@email.com</span></div>
+                    <div class="preview-row"><span>📞</span> <span id="prev-phone">012 345 6789</span></div>
+                    <div class="preview-row"><span>🕐</span> <span id="prev-hours">Mon–Sun, 8am – 10pm</span></div>
+                    <div class="preview-row" id="prev-addr-row" style="display:none;"><span>📍</span> <span id="prev-addr"></span></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ════════════════════════════════════
+           DEFAULT DATA
+        ════════════════════════════════════ */
+        const DEFAULT_MENU = [
+            { id: 1, name: 'Burger',        price: 50, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400' },
+            { id: 2, name: 'Pizza',         price: 80, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400' },
+            { id: 3, name: 'Fries',         price: 30, img: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400' },
+            { id: 4, name: 'Chicken Wings', price: 70, img: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400' },
+            { id: 5, name: 'Shawarma',      price: 65, img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400' },
+            { id: 6, name: 'Hot Dog',       price: 40, img: 'https://images.unsplash.com/photo-1612392062631-94a204ff6b8d?w=400' },
+            { id: 7, name: 'Milkshake',     price: 45, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400' },
+            { id: 8, name: 'Salad',         price: 55, img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400' },
+            { id: 9, name: 'Pasta',         price: 75, img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400' }
+        ];
+
+        const DEFAULT_CONTACT = { email: 'foodlovers@email.com', phone: '012 345 6789', hours: 'Mon–Sun, 8am – 10pm', address: '' };
+
+        /* ════════════════════════════════════
+           STORAGE HELPERS
+        ════════════════════════════════════ */
+        function getMenu()    { return JSON.parse(localStorage.getItem('fl_menu')    || 'null') || [...DEFAULT_MENU.map(i=>({...i}))]; }
+        function saveMenu(m)  { localStorage.setItem('fl_menu', JSON.stringify(m)); }
+        function getContact() { return JSON.parse(localStorage.getItem('fl_contact') || 'null') || {...DEFAULT_CONTACT}; }
+        function saveContactData(c) { localStorage.setItem('fl_contact', JSON.stringify(c)); }
+
+        /* ════════════════════════════════════
+           TABS
+        ════════════════════════════════════ */
+        function showTab(name, btn) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+            btn.classList.add('active');
+            if (name === 'menu')    renderMenuGrid();
+            if (name === 'contact') loadContactForm();
+            if (name === 'orders')  refreshOrders();
+        }
+
+        /* ════════════════════════════════════
+           ORDERS
+        ════════════════════════════════════ */
+        let allOrders = [], currentFilter = 'All';
+
+        function refreshOrders() {
+            allOrders = JSON.parse(localStorage.getItem('foodlovers_orders') || '[]').sort((a,b) => b.id - a.id);
+            updateStats();
+            renderOrders();
+        }
+
+        function updateStats() {
+            const total   = allOrders.length;
+            const newCnt  = allOrders.filter(o => o.status === 'New').length;
+            const revenue = allOrders.reduce((s,o) => s + o.total, 0);
+            const avg     = total ? Math.round(revenue / total) : 0;
+            document.getElementById('statTotal').textContent   = total;
+            document.getElementById('statNew').textContent     = newCnt;
+            document.getElementById('statRevenue').textContent = 'R' + revenue;
+            document.getElementById('statAvg').textContent     = 'R' + avg;
+            document.getElementById('orderBadge').textContent  = total;
+        }
+
+        function renderOrders() {
+            const list     = document.getElementById('orderList');
+            const filtered = currentFilter === 'All' ? allOrders : allOrders.filter(o => o.status === currentFilter);
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="empty-state"><div class="icon">🍽️</div><h3>No orders yet</h3><p>${currentFilter==='All'?'Orders will appear here when customers place them.':'No "'+currentFilter+'" orders right now.'}</p></div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(o => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div><div class="order-id">#${o.id} · ${o.time}</div><div class="order-name">${o.customer}</div></div>
+                        <span class="badge badge-${o.status.replace(' ','')}">${o.status}</span>
+                    </div>
+                    <div class="chips">${o.items.map(i=>`<span class="chip">${i.name} — R${i.price}</span>`).join('')}</div>
+                    <div class="order-footer">
+                        <span class="order-total">Total: R${o.total}</span>
+                        <div class="order-controls">
+                            <select onchange="updateOrderStatus(${o.id}, this.value)">
+                                <option ${o.status==='New'?'selected':''}>New</option>
+                                <option ${o.status==='Preparing'?'selected':''}>Preparing</option>
+                                <option ${o.status==='Ready'?'selected':''}>Ready</option>
+                                <option ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                            </select>
+                            <button class="btn btn-red btn-sm" onclick="deleteOrder(${o.id})">🗑 Remove</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function updateOrderStatus(id, status) {
+            const orders = JSON.parse(localStorage.getItem('foodlovers_orders') || '[]');
+            const o = orders.find(x => x.id === id);
+            if (o) { o.status = status; localStorage.setItem('foodlovers_orders', JSON.stringify(orders)); refreshOrders(); showToast('Status updated to "' + status + '"'); }
+        }
+
+        function deleteOrder(id) {
+            let orders = JSON.parse(localStorage.getItem('foodlovers_orders') || '[]').filter(o => o.id !== id);
+            localStorage.setItem('foodlovers_orders', JSON.stringify(orders));
+            refreshOrders(); showToast('Order removed');
+        }
+
+        function clearAllOrders() {
+            if (!confirm('Delete ALL orders? This cannot be undone.')) return;
+            localStorage.removeItem('foodlovers_orders');
+            refreshOrders(); showToast('All orders cleared');
+        }
+
+        function filterOrders(status, btn) {
+            currentFilter = status;
+            document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderOrders();
+        }
+
+        /* ════════════════════════════════════
+           MENU MANAGER
+        ════════════════════════════════════ */
+        let imgSource = 'url';
+        let uploadedBase64 = '';
+
+        function setSource(src, btn) {
+            imgSource = src;
+            document.querySelectorAll('.src-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('urlSection').style.display    = src === 'url'    ? 'block' : 'none';
+            document.getElementById('uploadSection').style.display = src === 'upload' ? 'block' : 'none';
+            uploadedBase64 = '';
+            document.getElementById('imgPreview').classList.remove('show');
+            document.getElementById('imgPreview').src = '';
+        }
+
+        function previewUrl(url) {
+            const p = document.getElementById('imgPreview');
+            if (url.trim()) { p.src = url; p.classList.add('show'); }
+            else { p.classList.remove('show'); }
+        }
+
+        function previewFile(input) {
+            if (!input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                uploadedBase64 = e.target.result;
+                const p = document.getElementById('imgPreview');
+                p.src = uploadedBase64;
+                p.classList.add('show');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function addMenuItem() {
+            const name  = document.getElementById('newName').value.trim();
+            const price = parseInt(document.getElementById('newPrice').value);
+            const imgUrl = document.getElementById('newImgUrl') ? document.getElementById('newImgUrl').value.trim() : '';
+            const img   = imgSource === 'upload' ? uploadedBase64 : imgUrl;
+
+            if (!name)        { showToast('Please enter a food name ⚠️'); return; }
+            if (!price || price < 1) { showToast('Please enter a valid price ⚠️'); return; }
+            if (!img)         { showToast('Please add a photo ⚠️'); return; }
+
+            const menu = getMenu();
+            menu.push({ id: Date.now(), name, price, img });
+            saveMenu(menu);
+            clearAddForm();
+            renderMenuGrid();
+            showToast(name + ' added to menu ✅');
+        }
+
+        function clearAddForm() {
+            document.getElementById('newName').value  = '';
+            document.getElementById('newPrice').value = '';
+            if (document.getElementById('newImgUrl')) document.getElementById('newImgUrl').value = '';
+            document.getElementById('newImgFile').value = '';
+            uploadedBase64 = '';
+            document.getElementById('imgPreview').classList.remove('show');
+            document.getElementById('imgPreview').src = '';
+        }
+
+        function renderMenuGrid() {
+            const menu = getMenu();
+            document.getElementById('menuCount').textContent = menu.length;
+            const grid = document.getElementById('menuGrid');
+
+            if (!menu.length) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🍽️</div><h3>Menu is empty</h3><p>Add your first food item above.</p></div>';
+                return;
+            }
+
+            grid.innerHTML = menu.map(item => `
+                <div class="menu-item-card" id="mc-${item.id}">
+                    <img src="${item.img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400'">
+                    <div class="menu-item-body">
+                        <h3>${item.name}</h3>
+                        <div class="edit-row">
+                            <label>Name</label>
+                            <input class="edit-input" id="name-${item.id}" value="${item.name}" placeholder="Food name">
+                        </div>
+                        <div class="edit-row">
+                            <label>Price</label>
+                            <input class="edit-input price-input" type="number" id="price-${item.id}" value="${item.price}" min="1">
+                        </div>
+                        <div class="edit-row">
+                            <label>Photo</label>
+                            <input class="edit-input" id="img-${item.id}" value="${item.img.startsWith('data:') ? '[Uploaded image]' : item.img}" placeholder="Image URL">
+                        </div>
+                        <div style="margin-top:6px;">
+                            <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px;">Or upload new photo:</label>
+                            <input type="file" accept="image/*" onchange="changeItemImage(${item.id}, this)" style="font-size:0.82rem;width:100%;">
+                        </div>
+                        <div class="menu-item-actions">
+                            <button class="btn btn-green btn-sm" onclick="saveMenuItemEdits(${item.id})">💾 Save</button>
+                            <button class="btn btn-red btn-sm" onclick="deleteMenuItem(${item.id})">🗑 Remove</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function changeItemImage(id, input) {
+            if (!input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                // Store the base64 in the img input field value for later save
+                const imgInput = document.getElementById('img-' + id);
+                imgInput.value = '[Uploaded image]';
+                imgInput.dataset.base64 = e.target.result;
+                // Update preview
+                document.querySelector(`#mc-${id} img`).src = e.target.result;
+                showToast('Photo ready — click Save to apply');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function saveMenuItemEdits(id) {
+            const menu  = getMenu();
+            const item  = menu.find(i => i.id === id);
+            if (!item) return;
+
+            const newName  = document.getElementById('name-' + id).value.trim();
+            const newPrice = parseInt(document.getElementById('price-' + id).value);
+            const imgEl    = document.getElementById('img-' + id);
+            const newImg   = imgEl.dataset.base64 || (imgEl.value.startsWith('[Uploaded') ? item.img : imgEl.value.trim());
+
+            if (!newName)         { showToast('Name cannot be empty ⚠️'); return; }
+            if (!newPrice || newPrice < 1) { showToast('Enter a valid price ⚠️'); return; }
+            if (!newImg)          { showToast('Image cannot be empty ⚠️'); return; }
+
+            item.name  = newName;
+            item.price = newPrice;
+            item.img   = newImg;
+            saveMenu(menu);
+            renderMenuGrid();
+            showToast(newName + ' updated ✅');
+        }
+
+        function deleteMenuItem(id) {
+            if (!confirm('Remove this item from the menu?')) return;
+            const menu = getMenu().filter(i => i.id !== id);
+            saveMenu(menu);
+            renderMenuGrid();
+            showToast('Item removed from menu');
+        }
+
+        function resetMenu() {
+            if (!confirm('Reset menu to the original 9 items? All custom items will be lost.')) return;
+            localStorage.removeItem('fl_menu');
+            renderMenuGrid();
+            showToast('Menu reset to defaults');
+        }
+
+        /* ════════════════════════════════════
+           CONTACT
+        ════════════════════════════════════ */
+        function loadContactForm() {
+            const c = getContact();
+            document.getElementById('cEmail').value   = c.email   || '';
+            document.getElementById('cPhone').value   = c.phone   || '';
+            document.getElementById('cHours').value   = c.hours   || '';
+            document.getElementById('cAddress').value = c.address || '';
+            updatePreview();
+        }
+
+        // Live preview while typing
+        ['cEmail','cPhone','cHours','cAddress'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreview);
+        });
+
+        function updatePreview() {
+            const email   = document.getElementById('cEmail').value   || DEFAULT_CONTACT.email;
+            const phone   = document.getElementById('cPhone').value   || DEFAULT_CONTACT.phone;
+            const hours   = document.getElementById('cHours').value   || DEFAULT_CONTACT.hours;
+            const address = document.getElementById('cAddress').value;
+
+            document.getElementById('prev-email').textContent = email;
+            document.getElementById('prev-phone').textContent = phone;
+            document.getElementById('prev-hours').textContent = hours;
+
+            const addrRow  = document.getElementById('prev-addr-row');
+            const addrSpan = document.getElementById('prev-addr');
+            if (address) { addrSpan.textContent = address; addrRow.style.display = 'flex'; }
+            else         { addrRow.style.display = 'none'; }
+        }
+
+        function saveContact() {
+            const c = {
+                email:   document.getElementById('cEmail').value.trim()   || DEFAULT_CONTACT.email,
+                phone:   document.getElementById('cPhone').value.trim()   || DEFAULT_CONTACT.phone,
+                hours:   document.getElementById('cHours').value.trim()   || DEFAULT_CONTACT.hours,
+                address: document.getElementById('cAddress').value.trim()
+            };
+            saveContactData(c);
+            showToast('Contact info saved & live on site ✅');
+        }
+
+        function resetContact() {
+            if (!confirm('Reset contact info to defaults?')) return;
+            localStorage.removeItem('fl_contact');
+            loadContactForm();
+            showToast('Contact info reset');
+        }
+
+        /* ════════════════════════════════════
+           TOAST
+        ════════════════════════════════════ */
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        /* ════════════════════════════════════
+           INIT
+        ════════════════════════════════════ */
+        refreshOrders();
+        setInterval(refreshOrders, 30000);
+    </script>
+</body>
+</html>

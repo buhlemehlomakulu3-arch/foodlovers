@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Lovers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #22c55e; --green-dark: #16a34a;
+            --dark: #111827; --card-bg: #ffffff;
+            --bg: #f8f9fa; --text: #1f2937; --muted: #6b7280;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+        /* NAVBAR */
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: var(--dark); padding: 16px 48px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+        .logo { color: var(--green); font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+        .nav-links { list-style: none; display: flex; gap: 32px; align-items: center; }
+        .nav-links a { color: #d1d5db; text-decoration: none; font-size: 0.95rem; font-weight: 500; position: relative; transition: color 0.2s; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--green); transition: width 0.25s; }
+        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover::after { width: 100%; }
+        .cart-btn { background: none; border: 2px solid var(--green); color: var(--green); border-radius: 50px; padding: 6px 18px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: background 0.2s, color 0.2s; }
+        .cart-btn:hover { background: var(--green); color: white; }
+        .cart-count { background: var(--green); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .cart-btn:hover .cart-count { background: white; color: var(--green); }
+
+        /* HERO */
+        .hero { height: 88vh; background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836') center/cover no-repeat; display: flex; justify-content: center; align-items: center; position: relative; }
+        .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.65) 40%, rgba(34,197,94,0.15)); }
+        .hero-text { position: relative; z-index: 1; padding: 48px 56px; color: white; border-radius: 16px; text-align: center; backdrop-filter: blur(4px); background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); animation: fadeUp 0.8s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-text h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem,5vw,3.2rem); line-height: 1.2; margin-bottom: 12px; }
+        .hero-text p { color: #d1fae5; font-size: 1.1rem; margin-bottom: 28px; }
+        .btn-primary { padding: 14px 36px; background: var(--green); border: none; color: white; cursor: pointer; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(34,197,94,0.4); }
+        .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); }
+
+        /* MENU */
+        .menu { padding: 80px 48px; text-align: center; }
+        .section-label { color: var(--green); font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+        .menu h2 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 48px; color: var(--dark); }
+        .menu-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
+        .food-card { background: var(--card-bg); border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); transition: transform 0.25s, box-shadow 0.25s; overflow: hidden; }
+        .food-card:hover { transform: translateY(-8px); box-shadow: 0 12px 32px rgba(0,0,0,0.14); }
+        .food-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+        .food-card-body { padding: 16px; }
+        .food-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 4px; }
+        .food-card .price { color: var(--green-dark); font-weight: 700; font-size: 1rem; margin-bottom: 14px; }
+        .food-card button { width: 100%; padding: 10px; background: var(--green); border: none; color: white; cursor: pointer; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; transition: background 0.2s, transform 0.15s; }
+        .food-card button:hover { background: var(--green-dark); transform: scale(1.02); }
+        .food-card button.added { background: #16a34a; }
+
+        /* CART DRAWER */
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .cart-overlay.open { opacity: 1; pointer-events: all; }
+        .cart-drawer { position: fixed; top: 0; right: -420px; width: 380px; height: 100%; background: white; z-index: 201; padding: 32px 24px; transition: right 0.35s cubic-bezier(0.4,0,0.2,1); overflow-y: auto; display: flex; flex-direction: column; }
+        .cart-drawer.open { right: 0; }
+        .cart-drawer h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 24px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.95rem; gap: 8px; }
+        .cart-item-name { font-weight: 500; flex: 1; }
+        .cart-item-price { color: var(--green-dark); font-weight: 700; }
+        .cart-remove { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 4px; transition: background 0.15s; }
+        .cart-remove:hover { background: #fee2e2; }
+        .cart-total { margin-top: auto; padding-top: 24px; border-top: 2px solid var(--dark); display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; font-weight: 700; }
+        .cart-total span:last-child { color: var(--green-dark); font-size: 1.3rem; }
+        .customer-name-wrap { margin-top: 16px; }
+        .customer-name-wrap label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        .customer-name-wrap input { width: 100%; padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .customer-name-wrap input:focus { border-color: var(--green); }
+        .checkout-btn { margin-top: 12px; width: 100%; padding: 14px; background: var(--green); color: white; border: none; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .checkout-btn:hover { background: var(--green-dark); }
+        .empty-cart { color: var(--muted); text-align: center; margin-top: 48px; font-size: 0.95rem; }
+        .close-cart { position: absolute; top: 24px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+        .close-cart:hover { color: var(--dark); }
+
+        /* CONTACT */
+        .contact { background: var(--dark); color: white; padding: 72px 48px; text-align: center; }
+        .contact h2 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 48px; color: white; }
+        .contact-grid { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+        .contact-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px 36px; min-width: 200px; }
+        .contact-item .icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .contact-item .label { color: var(--green); font-size: 0.8rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+        .contact-item p { color: #d1d5db; font-size: 0.95rem; }
+
+        footer { background: #0b1120; color: #6b7280; text-align: center; padding: 20px; font-size: 0.88rem; }
+        footer span { color: var(--green); }
+
+        .toast { position: fixed; bottom: 32px; right: 32px; background: var(--dark); color: white; padding: 14px 22px; border-radius: 12px; font-size: 0.95rem; font-weight: 500; border-left: 4px solid var(--green); opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; z-index: 999; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 14px 20px; } .nav-links { gap: 16px; }
+            .hero-text { padding: 32px 24px; margin: 0 16px; }
+            .menu { padding: 48px 20px; } .contact { padding: 48px 20px; }
+            .cart-drawer { width: 100%; right: -100%; }
+        }
+            /* AUTH */
+        .logout-btn { background: none; border: 1.5px solid #ef4444; color: #ef4444; border-radius: 50px; padding: 5px 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+        .logout-btn:hover { background: #ef4444; color: white; }
+        .user-info { color: #9ca3af; font-size: 0.85rem; }
+    </style>
+    <!-- Firebase Auth Check -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        const app = initializeApp({
+            apiKey: "AIzaSyBkq5s7EDrPktdKi73arE0K4dKXltoRnzw",
+            authDomain: "foodlovers-bdb19.firebaseapp.com",
+            projectId: "foodlovers-bdb19",
+            storageBucket: "foodlovers-bdb19.firebasestorage.app",
+            messagingSenderId: "243804866098",
+            appId: "1:243804866098:web:4cb6859946ec3502839e2b"
+        });
+        const auth = getAuth(app);
+        onAuthStateChanged(auth, user => {
+            if (!user) { window.location.href = 'login.html'; return; }
+            const nameEl = document.getElementById('userName');
+            if (nameEl) nameEl.textContent = user.displayName || user.email.split('@')[0];
+        });
+        window.doLogout = async function() {
+            await signOut(auth);
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <h1 class="logo">🍔 Food Lovers</h1>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><button class="cart-btn" onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></li>
+                <li><span class="user-info">👤 <span id="userName"></span></span></li>
+                <li><button class="logout-btn" onclick="doLogout()">Logout</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-text">
+            <h2>Delicious Food,<br>Delivered Fast</h2>
+            <p>Order your favorite meals anytime.</p>
+            <button class="btn-primary" onclick="scrollToMenu()">Order Now</button>
+        </div>
+    </section>
+
+    <section id="menu" class="menu">
+        <p class="section-label">What we serve</p>
+        <h2>Our Menu</h2>
+        <div class="menu-container" id="menuContainer">
+            <p style="color:var(--muted);grid-column:1/-1;padding:40px 0;">Loading menu…</p>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <p class="section-label" style="color:#86efac;">Get in touch</p>
+        <h2>Contact Us</h2>
+        <div class="contact-grid" id="contactGrid">
+            <p style="color:#9ca3af;">Loading contact info…</p>
+        </div>
+    </section>
+
+    <footer><p>© 2026 <span>Food Lovers</span> — Made with ❤️ in Cape Town</p></footer>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <button class="close-cart" onclick="toggleCart()">✕</button>
+        <h3>🛒 Your Cart</h3>
+        <div id="cartItems"><p class="empty-cart">Your cart is empty.</p></div>
+        <div class="cart-total" id="cartTotal" style="display:none"><span>Total</span><span id="totalPrice">R0</span></div>
+        <div class="customer-name-wrap" id="nameWrap" style="display:none">
+            <label for="customerName">Your Name</label>
+            <input type="text" id="customerName" placeholder="e.g. Buhle">
+        </div>
+        <button class="checkout-btn" id="checkoutBtn" style="display:none" onclick="checkout()">Place Order</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ── DEFAULT DATA ── */
+        const DEFAULT_MENU = [
+            { id: 1, name: 'Burger',        price: 50, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400' },
+            { id: 2, name: 'Pizza',         price: 80, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400' },
+            { id: 3, name: 'Fries',         price: 30, img: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400' },
+            { id: 4, name: 'Chicken Wings', price: 70, img: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400' },
+            { id: 5, name: 'Shawarma',      price: 65, img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400' },
+            { id: 6, name: 'Hot Dog',       price: 40, img: 'https://images.unsplash.com/photo-1612392062631-94a204ff6b8d?w=400' },
+            { id: 7, name: 'Milkshake',     price: 45, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400' },
+            { id: 8, name: 'Salad',         price: 55, img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400' },
+            { id: 9, name: 'Pasta',         price: 75, img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400' }
+        ];
+
+        const DEFAULT_CONTACT = {
+            email: 'foodlovers@email.com',
+            phone: '012 345 6789',
+            hours: 'Mon–Sun, 8am – 10pm'
+        };
+
+        /* ── LOAD DATA ── */
+        function getMenu()    { return JSON.parse(localStorage.getItem('fl_menu')    || 'null') || DEFAULT_MENU; }
+        function getContact() { return JSON.parse(localStorage.getItem('fl_contact') || 'null') || DEFAULT_CONTACT; }
+
+        /* ── RENDER MENU ── */
+        function renderMenu() {
+            const items = getMenu();
+            const container = document.getElementById('menuContainer');
+            if (!items.length) { container.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;padding:40px 0;">No menu items yet. Check back soon!</p>'; return; }
+            container.innerHTML = items.map(item => `
+                <div class="food-card">
+                    <img src="${item.img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400'">
+                    <div class="food-card-body">
+                        <h3>${item.name}</h3>
+                        <p class="price">R${item.price}</p>
+                        <button onclick="addToCart(this, '${item.name}', ${item.price})">Add to Cart</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        /* ── RENDER CONTACT ── */
+        function renderContact() {
+            const c = getContact();
+            document.getElementById('contactGrid').innerHTML = `
+                <div class="contact-item"><div class="icon">📧</div><div class="label">Email</div><p>${c.email || '—'}</p></div>
+                <div class="contact-item"><div class="icon">📞</div><div class="label">Phone</div><p>${c.phone || '—'}</p></div>
+                <div class="contact-item"><div class="icon">🕐</div><div class="label">Hours</div><p>${c.hours || '—'}</p></div>
+                ${c.address ? `<div class="contact-item"><div class="icon">📍</div><div class="label">Address</div><p>${c.address}</p></div>` : ''}`;
+        }
+
+        /* ── CART ── */
+        let cart = [];
+
+        function addToCart(btn, name, price) {
+            cart.push({ name, price });
+            updateCart();
+            btn.textContent = '✓ Added!';
+            btn.classList.add('added');
+            setTimeout(() => { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); }, 1200);
+            showToast(name + ' added to cart 🎉');
+        }
+
+        function updateCart() {
+            document.getElementById('cartCount').textContent = cart.length;
+            const container = document.getElementById('cartItems');
+            const totalEl   = document.getElementById('cartTotal');
+            const nameWrap  = document.getElementById('nameWrap');
+            const checkBtn  = document.getElementById('checkoutBtn');
+
+            if (!cart.length) {
+                container.innerHTML = '<p class="empty-cart">Your cart is empty.</p>';
+                [totalEl, nameWrap, checkBtn].forEach(el => el.style.display = 'none');
+                return;
+            }
+
+            let total = 0, html = '';
+            cart.forEach((item, i) => {
+                total += item.price;
+                html += `<div class="cart-item">
+                    <span class="cart-item-name">${item.name}</span>
+                    <span class="cart-item-price">R${item.price}</span>
+                    <button class="cart-remove" onclick="removeItem(${i})">🗑</button>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('totalPrice').textContent = 'R' + total;
+            totalEl.style.display = 'flex';
+            nameWrap.style.display = 'block';
+            checkBtn.style.display = 'block';
+        }
+
+        function removeItem(i) { cart.splice(i, 1); updateCart(); }
+
+        function toggleCart() {
+            document.getElementById('cartDrawer').classList.toggle('open');
+            document.getElementById('cartOverlay').classList.toggle('open');
+        }
+
+        function checkout() {
+            const name = document.getElementById('customerName').value.trim();
+            if (!name) { showToast('Please enter your name 👆'); document.getElementById('customerName').focus(); return; }
+
+            const order = {
+                id: Date.now(), customer: name, items: [...cart],
+                total: cart.reduce((s, i) => s + i.price, 0),
+                time: new Date().toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }),
+                status: 'New'
+            };
+
+            const orders = JSON.parse(localStorage.getItem('foodlovers_orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('foodlovers_orders', JSON.stringify(orders));
+
+            cart = [];
+            document.getElementById('customerName').value = '';
+            updateCart();
+            toggleCart();
+            showToast('Order placed! We\'ll have it ready soon 🚀');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function scrollToMenu() { document.getElementById('menu').scrollIntoView({ behavior: 'smooth' }); }
+
+        // Active nav on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+            navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + current ? '#22c55e' : ''; });
+        });
+
+        // Init
+        renderMenu();
+        renderContact();
+    </script>
+</body>
+</html>
